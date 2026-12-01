@@ -2,7 +2,8 @@
 
 ระบบอัตโนมัติสำหรับร้านกาแฟหลายสาขา ที่เปลี่ยนรูปถ่ายใบสรุปยอดขายประจำวันให้กลายเป็นข้อมูลใน Google Sheets โดยไม่ต้องคีย์มือ ใช้ Gemini อ่านเอกสาร ตรวจความถูกต้องด้วยสมการทางบัญชี 7 ข้อ และส่งสรุปยอดเข้ากลุ่ม LINE ทุกวัน ทำงานบนคลาวด์ทั้งหมดด้วย Make.com
 
-![Make.com scenario](docs/images/make-flow.png)
+<img width="1939" height="591" alt="make-flow" src="https://github.com/user-attachments/assets/38a7af36-97d2-4f34-b352-b09509a45323" />
+
 
 ## ปัญหาที่แก้
 
@@ -10,7 +11,8 @@
 
 หลังใช้ระบบนี้ ผู้จัดการสาขาแค่ถ่ายรูปแล้วอัปโหลดเข้าโฟลเดอร์ Google Drive ใช้เวลาไม่ถึง 1 นาที ที่เหลือระบบทำเองทั้งหมด
 
-![ขั้นตอนของสาขา](docs/images/branch-steps.png)
+<img width="2200" height="1238" alt="branch-steps" src="https://github.com/user-attachments/assets/e7c7b982-1854-4b07-bc84-95e9c9076318" />
+
 
 ## การทำงาน
 
@@ -56,7 +58,8 @@ AI อาจอ่านตัวเลขผิดเมื่อรูปไ�
 
 ทุกวันที่รูปได้มาตรฐาน AI อ่านถูก 100% ปัญหาหลักจึงอยู่ที่คุณภาพรูป จึงทำคู่มือถ่ายรูป 5 ข้อให้สาขาใช้ และในวันที่รูปเบลอ ระบบตรวจจับได้ว่าผลรวมช่องทางชำระเงินไม่ตรง (E2) จึงไม่บันทึกตัวเลขผิดลงรายงาน
 
-![คู่มือถ่ายรูป](docs/images/photo-guide.png)
+<img width="2200" height="1238" alt="photo-guide" src="https://github.com/user-attachments/assets/39e3f89c-d1d4-49c3-86ce-95709a5650e2" />
+
 
 ## ข้อจำกัด
 
@@ -85,18 +88,7 @@ Google Drive, Make.com, Gemini API (Gemini Flash), Google Sheets, Looker Studio,
 
 6. ตั้ง schedule ของทั้งสอง scenario ตามเวลาที่สาขาส่งยอด
 
-> **ข้อควรระวัง:** ไฟล์ blueprint ที่ export จาก Make จะมี API key และ token จริงติดมาด้วย ห้าม commit ไฟล์ที่ export ใหม่โดยตรง ให้แทนค่าเป็น placeholder ก่อนทุกครั้ง
 
-## โครงสร้าง repo
-
-```
-├── workflows/
-│   ├── 01_receipt_reader.blueprint.json
-│   └── 02_daily_line_report.blueprint.json
-├── docs/
-│   ├── prompt.md
-│   └── images/
-└── README.md
 ```
 
 ## ผู้พัฒนา
