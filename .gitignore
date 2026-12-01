@@ -1,0 +1,14 @@
+# ข้อมูลจริง — ห้าม commit
+*.jpg
+*.jpeg
+*.heic
+*.pdf
+*.xlsx
+*.csv
+
+# ไฟล์ blueprint ที่ export ใหม่จาก Make ยังมี key จริงอยู่ ให้ clean ก่อนแล้วค่อยย้ายเข้า workflows/
+*_blueprint.json
+exports/
+
+.env
+.DS_Store

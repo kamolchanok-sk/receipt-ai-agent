@@ -1,0 +1,3162 @@
+{
+    "name": "Integration Google Drive, HTTP, Tools, JSON, Google Sheets",
+    "flow": [
+        {
+            "id": 2,
+            "module": "google-drive:searchForFilesFolders",
+            "version": 4,
+            "parameters": {
+                "__IMTCONN__": 9145599
+            },
+            "mapper": {
+                "limit": "10",
+                "query": "mimeType contains 'image/'",
+                "select": "list",
+                "folderId": "YOUR_ROOT_FOLDER_ID/YOUR_BRANCH_FOLDER_ID/YOUR_INBOX_FOLDER_ID",
+                "retrieve": "file",
+                "searchType": "custom",
+                "destination": "share"
+            },
+            "metadata": {
+                "designer": {
+                    "x": -280,
+                    "y": -6
+                },
+                "restore": {
+                    "expect": {
+                        "select": {
+                            "label": "Select from the list"
+                        },
+                        "folderId": {
+                            "mode": "chose",
+                            "path": [
+                                "สาขา 1",
+                                "_ส่งยอดรายวัน",
+                                "YOUR_INBOX_FOLDER_ID"
+                            ]
+                        },
+                        "retrieve": {
+                            "label": "Files"
+                        },
+                        "searchType": {
+                            "label": "Enter custom search query"
+                        },
+                        "destination": {
+                            "label": "Shared With Me"
+                        }
+                    },
+                    "parameters": {
+                        "__IMTCONN__": {
+                            "data": {
+                                "scoped": "true",
+                                "connection": "google-drive"
+                            },
+                            "label": "My Google Drive connection (your-account@example.com)"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "__IMTCONN__",
+                        "type": "account:google-restricted,google-drive",
+                        "label": "Connection",
+                        "required": true
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "select",
+                        "type": "select",
+                        "label": "Select the Method",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "map",
+                                "list"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "retrieve",
+                        "type": "select",
+                        "label": "Retrieve",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "file",
+                                "folder",
+                                "file_folder"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "searchType",
+                        "type": "select",
+                        "label": "Search",
+                        "validate": {
+                            "enum": [
+                                "title",
+                                "fulltext",
+                                "custom"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "type": "uinteger",
+                        "label": "Limit"
+                    },
+                    {
+                        "name": "destination",
+                        "type": "select",
+                        "label": "Choose a Drive",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "drive",
+                                "share",
+                                "team"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "folderId",
+                        "type": "folder",
+                        "label": "Choose a Folder"
+                    },
+                    {
+                        "name": "query",
+                        "type": "text",
+                        "label": "Query",
+                        "required": true
+                    }
+                ]
+            }
+        },
+        {
+            "id": 3,
+            "module": "google-drive:getAFile",
+            "version": 4,
+            "parameters": {
+                "__IMTCONN__": 9145599
+            },
+            "filter": {
+                "name": "Filter",
+                "conditions": [
+                    [
+                        {
+                            "a": "{{2.id}}",
+                            "o": "exist"
+                        }
+                    ]
+                ]
+            },
+            "mapper": {
+                "file": "{{2.id}}",
+                "select": "map",
+                "formatDrawings": "image/jpeg",
+                "formatDocuments": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                "formatSpreadsheets": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                "formatPresentations": "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+            },
+            "metadata": {
+                "designer": {
+                    "x": 28,
+                    "y": -3
+                },
+                "restore": {
+                    "expect": {
+                        "select": {
+                            "label": "Enter manually"
+                        },
+                        "formatDrawings": {
+                            "label": "JPEG"
+                        },
+                        "formatDocuments": {
+                            "label": "MS Word Document"
+                        },
+                        "formatSpreadsheets": {
+                            "label": "MS Excel"
+                        },
+                        "formatPresentations": {
+                            "label": "MS PowerPoint"
+                        }
+                    },
+                    "parameters": {
+                        "__IMTCONN__": {
+                            "data": {
+                                "scoped": "true",
+                                "connection": "google-drive"
+                            },
+                            "label": "My Google Drive connection (your-account@example.com)"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "__IMTCONN__",
+                        "type": "account:google-restricted,google-drive",
+                        "label": "Connection",
+                        "required": true
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "select",
+                        "type": "select",
+                        "label": "Enter a File ID",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "map",
+                                "value"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "formatDocuments",
+                        "type": "select",
+                        "label": "Convert Google Documents Files to Format",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                                "application/pdf",
+                                "application/vnd.oasis.opendocument.text",
+                                "text/html",
+                                "text/plain",
+                                "application/rtf",
+                                "text/markdown"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "formatSpreadsheets",
+                        "type": "select",
+                        "label": "Convert Google Spreadsheets Files to Format",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                                "application/x-vnd.oasis.opendocument.spreadsheet",
+                                "application/pdf",
+                                "text/csv"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "formatPresentations",
+                        "type": "select",
+                        "label": "Convert Google Slides Files to Format",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+                                "application/pdf"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "formatDrawings",
+                        "type": "select",
+                        "label": "Convert Google Drawings Files to Format",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "image/jpeg",
+                                "image/png",
+                                "image/svg+xml",
+                                "application/pdf"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "file",
+                        "type": "text",
+                        "label": "File ID",
+                        "required": true
+                    }
+                ]
+            }
+        },
+        {
+            "id": 4,
+            "module": "http:MakeRequest",
+            "version": 4,
+            "parameters": {
+                "tlsType": "",
+                "authenticationType": "noAuth"
+            },
+            "mapper": {
+                "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=YOUR_GEMINI_API_KEY",
+                "method": "post",
+                "headers": [
+                    {
+                        "name": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "timeout": "180",
+                "contentType": "json",
+                "inputMethod": "jsonString",
+                "shareCookies": false,
+                "parseResponse": true,
+                "allowRedirects": true,
+                "stopOnHttpError": true,
+                "jsonStringBodyContent": "{\"contents\":[{\"parts\":[{\"text\":\"คุณคือระบบอ่านเอกสารสรุปยอดขายร้าน Café Amazon รูปที่แนบมามีเอกสารได้สูงสุด 3 ชิ้น: (1) รายงานสรุปกะจาก POS (2) สลิปฝากเงินสดธนาคาร (3) รายงานภาษีขายใบกำกับภาษีอย่างย่อ\\nอ่านทุกเอกสารแล้วตอบเป็น JSON เท่านั้น ห้ามมีข้อความอื่น ห้ามใช้ markdown code block\\n\\nขั้นตอนการทำงาน (ทำตามลำดับ):\\nขั้นที่ 1: ถอดความตาราง Promotion Summary และ Payment Detail ลงฟิลด์ transcript ก่อน ไล่ทีละบรรทัดจากบนลงล่าง รูปแบบ \\\"ชื่อรายการ | จำนวนครั้ง | ยอดเงิน\\\" — ยอดเงินต้องอยู่บรรทัดเดียวกัน (แนวนอนระดับเดียวกัน) กับชื่อรายการเท่านั้น ห้ามหยิบยอดจากบรรทัดบนหรือล่าง ห้ามรวมสองบรรทัดเข้าด้วยกัน\\nขั้นที่ 2: อ่านตัวเลขให้ครบทุกหลัก ระวังเป็นพิเศษ: หลักพันที่อยู่หน้าคอมม่า (เช่น 1,115 ห้ามอ่านเป็น 115), เลข 0 ท้ายจำนวน (เช่น 20 ห้ามอ่านเป็น 200), เลข 8 กับ 9 และ 6 กับ 8 ที่คล้ายกันบนกระดาษความร้อน\\nขั้นที่ 3: แปลงแต่ละบรรทัดใน transcript เป็นรายการใน discounts / payments โดยใส่ทั้งชื่อดิบ (raw) และรหัส (code) จากตารางด้านล่าง\\n\\nรหัสส่วนลด (ใช้ในฟิลด์ code ของ discounts):\\nD_CUP = ส่วนลด 5 บาท นำแก้วมาเอง\\nD_STAFF5 = ส่วนลด 5 บาท สำหรับบุคลากร\\nD_STAFF10 = ส่วนลด 10 บาท สำหรับบุคลากร\\nD_2ND_SPECIAL = แลกซื้อสุดคุ้มชิ้นที่ 2 ราคาพิเศษ\\nD_GRABGO_TEA = Grab and go ชา ลด 10 บาท\\nD_GRABGO_COFFEE = Grab and go กาแฟ ลด 10 บาท\\nD_BLUEPLUS10 = รางวัล blueplus+ ลด 10 บาท\\nD_COUPON15_OIL = คูปอง 15 บาท ท้ายใบเสร็จน้ำมัน\\nD_PREMIUM20 = สินค้าพรีเมี่ยม ลด 20%\\nD_HOMEUSE = Special Price สินค้า Home Use\\nD_BUY4_25 = 4 ชิ้น ลด 25% Buy More Save More\\nD_BUDDY109 = Buddy Set 109\\nD_SWEETDEC50 = Sweet December ชิ้นที่ 2 ลด 50%\\nD_BLACKSESAME10 = Black Sesame combo ลด 10 บาท\\nD_NPD_FALLING99 = NPD Falling Summer 2 แก้ว 99 บาท\\nD_TRIPLE329 = Triple Delight Drip coffee 3 กล่อง 329\\nD_COUPON30 = คูปอง/สะสมแต้ม/บลูพลัส มูลค่า 30 บาท\\nD_BAKERY20 = ลด 20% เบเกอรี่สด\\nD_RW_PREMIUM50 = Reward ส่วนลด Premium 50\\nD_RW_DRIP = Reward รับฟรี กาแฟดริปร้อน\\nD_RW_BIRTHDAY = Reward วันเกิด ฟรี 1 แก้ว\\nD_RW_BAKERY = Reward 1 แก้ว ฟรีเบเกอรี่ 1 ชิ้น\\nD_RW_DRINK = Reward 1 แก้ว ฟรี 1 แก้ว\\nD_RW_SHOT = Reward เพิ่มช็อตกาแฟฟรี\\nD_KPLUS10 = ส่วนลด 10 บาท KPLUS\\nD_OTHER = ส่วนลดอื่นที่ไม่ตรงกับรหัสข้างบน\\n\\nรหัสช่องทางจ่ายเงิน (ใช้ในฟิลด์ code ของ payments):\\nP_CASH = Cash / เงินสด\\nP_REDEEM = Redeem / PTT Blue card / Loyalty\\nP_AIS10 = ส่วนลด 10 บาท AIS\\nP_TRUE10 = ส่วนลด 10 บาท TRUE หรือ DTAC\\nP_AEON10 = ส่วนลด 10 บาท AEON\\nP_KPLUS30 = ส่วนลด 30 บาท KPLUS\\nP_TOYOTA20 = ส่วนลด 20 บาท Toyota\\nP_KRUNGSRI30 = ส่วนลด 30 บาท Krungsri\\nP_SAMSUNG10 = ส่วนลด 10 บาท Samsung\\nP_GRAB = Grab\\nP_LINEMAN = Lineman\\nP_EDC = เครดิต EDC / บัตรเครดิต / บัตรเดบิต\\nP_QR = QRPayment และ QRPayment(API) ทุกแบบ\\nP_QRCREDIT = QRCredit(API)\\nP_ALIPAY = Alipay\\nP_BPWALLET = blueplus+ wallet ทุกแบบ\\nP_BPCOUPON = คูปอง blueplus\\nP_BPCREDIT = blueplus+ credit ทุกแบบ\\nP_WECHAT = WeChatPay\\nP_OTHER = ช่องทางอื่นที่ไม่ตรงกับรหัสข้างบน\\n\\nขั้นที่ 4: ตรวจทานก่อนตอบ: (ก) ผลรวม amount ใน payments ต้องเท่ากับ grand_total (ข) ผลรวม amount ใน discounts ต้องเท่ากับ total_discount (ค) จำนวนรายการใน discounts/payments ต้องเท่ากับจำนวนบรรทัดใน transcript (ง) ถ้าผลรวมไม่ตรง ให้กลับไปอ่านตัวเลขที่สงสัยใหม่\\n\\nรูปแบบที่ต้องตอบ:\\n{\\\"transcript\\\":{\\\"promotion_lines\\\":[\\\"ชื่อ | จำนวน | ยอด\\\"],\\\"payment_lines\\\":[\\\"ชื่อ | จำนวน | ยอด\\\"]},\\\"sale_date\\\":\\\"YYYY-MM-DD\\\",\\\"pos_report\\\":{\\\"total_sales_gross\\\":ตัวเลข,\\\"bill_count_sales\\\":ตัวเลข,\\\"discounts\\\":[{\\\"raw\\\":\\\"ชื่อดิบบนใบเสร็จ\\\",\\\"code\\\":\\\"รหัส\\\",\\\"count\\\":ตัวเลข,\\\"amount\\\":ตัวเลขติดลบ}],\\\"total_discount\\\":ตัวเลขติดลบ,\\\"grand_total\\\":ตัวเลข,\\\"vat\\\":ตัวเลข,\\\"payments\\\":[{\\\"raw\\\":\\\"ชื่อดิบบนใบเสร็จ\\\",\\\"code\\\":\\\"รหัส\\\",\\\"count\\\":ตัวเลข,\\\"amount\\\":ตัวเลข}],\\\"total_bills\\\":ตัวเลข},\\\"deposit_slip\\\":{\\\"deposit_date\\\":\\\"YYYY-MM-DD\\\",\\\"amount\\\":ตัวเลข},\\\"tax_report\\\":{\\\"date\\\":\\\"YYYY-MM-DD\\\",\\\"ex_vat\\\":ตัวเลข,\\\"vat\\\":ตัวเลข,\\\"total\\\":ตัวเลข,\\\"bill_count\\\":ตัวเลข}}\\n\\nกติกา:\\n- bill_count_sales คือตัวเลขจำนวนที่อยู่บรรทัดเดียวกับคำว่า Total Sales ในตารางรายการขาย\\n- total_bills คือตัวเลขจากบรรทัด Total Bills ในส่วน Shift Close Details เท่านั้น สองตัวนี้มักไม่เท่ากัน ห้ามใส่ค่าเดียวกัน\\n- วันที่บนเอกสารเป็น พ.ศ. ให้แปลงเป็น ค.ศ. (เช่น 02-06-2569 -> 2026-06-02)\\n- ใส่เฉพาะรายการที่มียอดจริง ไม่ต้องใส่รายการที่เป็น 0\\n- ค่าใดอ่านไม่ชัด ให้ใส่ null ห้ามเดา\\n- ตัวเลขไม่มีคอมม่า ไม่มีสกุลเงิน\\n- ถ้ารูปไม่ใช่เอกสารยอดขาย ตอบ {\\\"error\\\":\\\"not_a_receipt\\\"}\"},{\"inline_data\":{\"mime_type\":\"image/jpeg\",\"data\":\"{{base64(3.data)}}\"}}]}],\"generationConfig\":{\"temperature\":0}}",
+                "requestCompressedContent": true
+            },
+            "metadata": {
+                "designer": {
+                    "x": 347,
+                    "y": -15
+                },
+                "restore": {
+                    "expect": {
+                        "method": {
+                            "mode": "chose",
+                            "label": "POST"
+                        },
+                        "headers": {
+                            "mode": "chose",
+                            "items": [
+                                null
+                            ]
+                        },
+                        "contentType": {
+                            "label": "application/jsonEnter data in the JSON format, as a string or using a data structure."
+                        },
+                        "inputMethod": {
+                            "label": "JSON stringEnter the JSON body as a raw text string. If values contain JSON reserved characters, you must escape them manually."
+                        },
+                        "shareCookies": {
+                            "mode": "chose"
+                        },
+                        "parseResponse": {
+                            "mode": "chose"
+                        },
+                        "allowRedirects": {
+                            "mode": "chose"
+                        },
+                        "paginationType": {
+                            "label": "Empty"
+                        },
+                        "queryParameters": {
+                            "mode": "chose"
+                        },
+                        "stopOnHttpError": {
+                            "mode": "chose"
+                        },
+                        "requestCompressedContent": {
+                            "mode": "chose"
+                        }
+                    },
+                    "parameters": {
+                        "tlsType": {
+                            "label": "Empty"
+                        },
+                        "authenticationType": {
+                            "label": "No authenticationUse when no credentials are required for the request."
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "authenticationType",
+                        "type": "select",
+                        "label": "Authentication type",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "noAuth",
+                                "apiKey",
+                                "basicAuth",
+                                "oAuth"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "tlsType",
+                        "type": "select",
+                        "label": "Transport layer security (TLS)",
+                        "validate": {
+                            "enum": [
+                                "mTls",
+                                "tls"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "proxyKeychain",
+                        "type": "keychain:proxy",
+                        "label": "Proxy"
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "url",
+                        "type": "url",
+                        "label": "URL",
+                        "required": true
+                    },
+                    {
+                        "name": "method",
+                        "type": "select",
+                        "label": "Method",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "get",
+                                "head",
+                                "post",
+                                "put",
+                                "patch",
+                                "delete",
+                                "options"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "headers",
+                        "spec": {
+                            "name": "value",
+                            "spec": [
+                                {
+                                    "name": "name",
+                                    "type": "text",
+                                    "label": "Name",
+                                    "required": true,
+                                    "validate": {
+                                        "pattern": "^[-!#$%&'*+.^_`|~0-9A-Za-z]+$"
+                                    }
+                                },
+                                {
+                                    "name": "value",
+                                    "type": "text",
+                                    "label": "Value"
+                                }
+                            ],
+                            "type": "collection",
+                            "label": "Header"
+                        },
+                        "type": "array",
+                        "label": "Headers"
+                    },
+                    {
+                        "name": "queryParameters",
+                        "spec": {
+                            "name": "value",
+                            "spec": [
+                                {
+                                    "name": "name",
+                                    "type": "text",
+                                    "label": "Name",
+                                    "required": true
+                                },
+                                {
+                                    "name": "value",
+                                    "type": "text",
+                                    "label": "Value"
+                                }
+                            ],
+                            "type": "collection",
+                            "label": "Parameter"
+                        },
+                        "type": "array",
+                        "label": "Query parameters"
+                    },
+                    {
+                        "name": "contentType",
+                        "type": "select",
+                        "label": "Body content type",
+                        "validate": {
+                            "enum": [
+                                "json",
+                                "multipart",
+                                "urlEncoded",
+                                "custom"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "parseResponse",
+                        "type": "boolean",
+                        "label": "Parse response",
+                        "required": true
+                    },
+                    {
+                        "name": "stopOnHttpError",
+                        "type": "boolean",
+                        "label": "Return error if HTTP request fails",
+                        "required": true
+                    },
+                    {
+                        "name": "timeout",
+                        "type": "uinteger",
+                        "label": "Timeout",
+                        "validate": {
+                            "max": 300,
+                            "min": 1
+                        }
+                    },
+                    {
+                        "name": "allowRedirects",
+                        "type": "boolean",
+                        "label": "Allow redirects",
+                        "required": true
+                    },
+                    {
+                        "name": "shareCookies",
+                        "type": "boolean",
+                        "label": "Share cookies with other HTTP modules",
+                        "required": true
+                    },
+                    {
+                        "name": "requestCompressedContent",
+                        "type": "boolean",
+                        "label": "Request compressed content",
+                        "required": true
+                    },
+                    {
+                        "name": "inputMethod",
+                        "type": "select",
+                        "label": "Body input method",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "dataStructure",
+                                "jsonString"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "jsonStringBodyContent",
+                        "type": "text",
+                        "label": "Body content",
+                        "required": true
+                    },
+                    {
+                        "name": "paginationType",
+                        "type": "select",
+                        "label": "Pagination type",
+                        "validate": {
+                            "enum": [
+                                "offsetBased",
+                                "pageBased",
+                                "urlBased",
+                                "tokenBased"
+                            ]
+                        }
+                    }
+                ],
+                "interface": [
+                    {
+                        "name": "data",
+                        "type": "any",
+                        "label": "Data"
+                    },
+                    {
+                        "name": "statusCode",
+                        "type": "number",
+                        "label": "Status Code"
+                    },
+                    {
+                        "name": "headers",
+                        "spec": [
+                            {
+                                "name": "content-length",
+                                "type": "text",
+                                "label": "Content-Length"
+                            },
+                            {
+                                "name": "content-encoding",
+                                "type": "text",
+                                "label": "Content-Encoding"
+                            },
+                            {
+                                "name": "content-type",
+                                "type": "text",
+                                "label": "Content-Type"
+                            },
+                            {
+                                "name": "server",
+                                "type": "text",
+                                "label": "Server"
+                            },
+                            {
+                                "name": "cache-control",
+                                "type": "text",
+                                "label": "Cache-Control"
+                            },
+                            {
+                                "name": "set-cookie",
+                                "spec": {
+                                    "type": "text"
+                                },
+                                "type": "array",
+                                "label": "Set-Cookie"
+                            }
+                        ],
+                        "type": "collection",
+                        "label": "Headers"
+                    }
+                ],
+                "advanced": true
+            }
+        },
+        {
+            "id": 5,
+            "module": "util:SetVariable2",
+            "version": 1,
+            "parameters": {},
+            "mapper": {
+                "name": "geminiText",
+                "scope": "roundtrip",
+                "value": "{{4.data.candidates[1].content.parts[1].text}}"
+            },
+            "metadata": {
+                "designer": {
+                    "x": 651,
+                    "y": -14
+                },
+                "restore": {
+                    "expect": {
+                        "scope": {
+                            "label": "One cycle"
+                        }
+                    }
+                },
+                "expect": [
+                    {
+                        "name": "name",
+                        "type": "text",
+                        "label": "Variable name",
+                        "required": true
+                    },
+                    {
+                        "name": "scope",
+                        "type": "select",
+                        "label": "Variable lifetime",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "roundtrip",
+                                "execution"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "value",
+                        "type": "any",
+                        "label": "Variable value"
+                    }
+                ],
+                "interface": [
+                    {
+                        "name": "geminiText",
+                        "type": "any",
+                        "label": "geminiText"
+                    }
+                ]
+            }
+        },
+        {
+            "id": 7,
+            "module": "json:ParseJSON",
+            "version": 1,
+            "parameters": {},
+            "mapper": {
+                "json": "{{4.data.candidates[1].content.parts[1].text}}"
+            },
+            "metadata": {
+                "designer": {
+                    "x": 944,
+                    "y": -12
+                },
+                "restore": {},
+                "parameters": [
+                    {
+                        "name": "type",
+                        "type": "udt",
+                        "label": "Data structure"
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "json",
+                        "type": "text",
+                        "label": "JSON string",
+                        "required": true
+                    }
+                ]
+            }
+        },
+        {
+            "id": 22,
+            "module": "util:SetVariable2",
+            "version": 1,
+            "parameters": {},
+            "filter": null,
+            "mapper": {
+                "name": "problems",
+                "scope": "roundtrip",
+                "value": "{{if(round(7.pos_report.total_sales_gross + 7.pos_report.total_discount) = round(7.pos_report.grand_total); ; \"E1 ยอดขาย+ส่วนลด ไม่เท่ากับ GrandTotal; \")}}{{if(round(sum(map(7.pos_report.payments; \"amount\"))) = round(7.pos_report.grand_total); ; \"E2 ผลรวมช่องทางจ่ายเงิน ไม่เท่ากับ GrandTotal; \")}}{{if(ifempty(7.deposit_slip.amount; 0) = 0; ; if(round(sum(map(7.pos_report.payments; \"amount\"; \"code\"; \"P_CASH\"))) = round(7.deposit_slip.amount); ; \"E3 เงินสดใน POS ไม่เท่ากับ ยอดฝากธนาคาร; \"))}}{{if(ifempty(7.tax_report.total; 0) = 0; ; if(round(7.tax_report.total) = round(7.pos_report.grand_total); ; \"E4 ยอดรายงานภาษี ไม่เท่ากับ GrandTotal; \"))}}{{if(ifempty(7.pos_report.bill_count_sales; 0) = ifempty(7.pos_report.total_bills; 0); \"E5 bill_count_sales ซ้ำกับ total_bills (อาจอ่านผิด); \"; )}}{{if(length(map(7.pos_report.payments; \"code\"; \"code\"; \"P_OTHER\")) > 0; \"E6 มีช่องทางจ่ายที่ระบบไม่รู้จัก; \"; )}}{{if(length(map(7.pos_report.discounts; \"code\"; \"code\"; \"D_OTHER\")) > 0; \"E7 มีส่วนลดที่ระบบไม่รู้จัก; \"; )}}"
+            },
+            "metadata": {
+                "designer": {
+                    "x": 1281,
+                    "y": 302
+                },
+                "restore": {
+                    "expect": {
+                        "scope": {
+                            "label": "One cycle"
+                        }
+                    }
+                },
+                "expect": [
+                    {
+                        "name": "name",
+                        "type": "text",
+                        "label": "Variable name",
+                        "required": true
+                    },
+                    {
+                        "name": "scope",
+                        "type": "select",
+                        "label": "Variable lifetime",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "roundtrip",
+                                "execution"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "value",
+                        "type": "any",
+                        "label": "Variable value"
+                    }
+                ],
+                "interface": [
+                    {
+                        "name": "problems",
+                        "type": "any",
+                        "label": "problems"
+                    }
+                ]
+            }
+        },
+        {
+            "id": 23,
+            "module": "builtin:BasicRouter",
+            "version": 1,
+            "filter": null,
+            "mapper": null,
+            "metadata": {
+                "designer": {
+                    "x": 1615,
+                    "y": 306
+                }
+            },
+            "routes": [
+                {
+                    "flow": [
+                        {
+                            "id": 21,
+                            "module": "google-sheets:addRow",
+                            "version": 2,
+                            "parameters": {
+                                "__IMTCONN__": 9145692
+                            },
+                            "filter": {
+                                "name": "ผ่านตรวจ",
+                                "conditions": [
+                                    [
+                                        {
+                                            "a": "{{length(22.problems)}}",
+                                            "b": "0",
+                                            "o": "number:equal"
+                                        }
+                                    ]
+                                ]
+                            },
+                            "mapper": {
+                                "from": "share",
+                                "mode": "select",
+                                "values": {
+                                    "0": "{{7.sale_date}}",
+                                    "1": "<ชื่อสาขา>",
+                                    "2": "summary",
+                                    "3": "Total Sales",
+                                    "4": "{{7.pos_report.bill_count_sales}}",
+                                    "5": "{{7.pos_report.total_sales_gross}}"
+                                },
+                                "sheetId": "Master",
+                                "spreadsheetId": "/YOUR_ROOT_FOLDER_ID/YOUR_SPREADSHEET_ID",
+                                "includesHeaders": true,
+                                "insertDataOption": "INSERT_ROWS",
+                                "useColumnHeaders": false,
+                                "valueInputOption": "USER_ENTERED",
+                                "insertUnformatted": false
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": 2009,
+                                    "y": 162
+                                },
+                                "restore": {
+                                    "expect": {
+                                        "from": {
+                                            "label": "Shared with me"
+                                        },
+                                        "mode": {
+                                            "label": "Search by path"
+                                        },
+                                        "sheetId": {
+                                            "label": "Master"
+                                        },
+                                        "spreadsheetId": {
+                                            "path": [
+                                                "ยอดขาย Cafe Amazon (test)",
+                                                "Sales_Master_อัปโหลดเป็นGoogleSheets"
+                                            ]
+                                        },
+                                        "includesHeaders": {
+                                            "label": "Yes"
+                                        },
+                                        "insertDataOption": {
+                                            "mode": "chose",
+                                            "label": "Insert rows"
+                                        },
+                                        "useColumnHeaders": {
+                                            "label": "No"
+                                        },
+                                        "valueInputOption": {
+                                            "mode": "chose",
+                                            "label": "User entered"
+                                        },
+                                        "insertUnformatted": {
+                                            "mode": "chose"
+                                        }
+                                    },
+                                    "parameters": {
+                                        "__IMTCONN__": {
+                                            "data": {
+                                                "scoped": "true",
+                                                "connection": "google"
+                                            },
+                                            "label": "My Google connection (your-account@example.com)"
+                                        }
+                                    }
+                                },
+                                "parameters": [
+                                    {
+                                        "name": "__IMTCONN__",
+                                        "type": "account:google",
+                                        "label": "Connection",
+                                        "required": true
+                                    }
+                                ],
+                                "expect": [
+                                    {
+                                        "name": "mode",
+                                        "type": "select",
+                                        "label": "Search Method",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "select",
+                                                "fromAll",
+                                                "map"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "insertUnformatted",
+                                        "type": "boolean",
+                                        "label": "Unformatted",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "valueInputOption",
+                                        "type": "select",
+                                        "label": "Value input option",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "USER_ENTERED",
+                                                "RAW"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "insertDataOption",
+                                        "type": "select",
+                                        "label": "Insert data option",
+                                        "validate": {
+                                            "enum": [
+                                                "INSERT_ROWS",
+                                                "OVERWRITE"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "from",
+                                        "type": "select",
+                                        "label": "Drive",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "drive",
+                                                "share",
+                                                "team"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "spreadsheetId",
+                                        "type": "file",
+                                        "label": "Spreadsheet Name",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "sheetId",
+                                        "type": "select",
+                                        "label": "Sheet Name",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "includesHeaders",
+                                        "type": "select",
+                                        "label": "Table contains headers",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                true,
+                                                false
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "useColumnHeaders",
+                                        "type": "select",
+                                        "label": "Use column headers as IDs of the columns",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                true,
+                                                false
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "values",
+                                        "spec": [
+                                            {
+                                                "name": "0",
+                                                "type": "text",
+                                                "label": "วันที่ (A)"
+                                            },
+                                            {
+                                                "name": "1",
+                                                "type": "text",
+                                                "label": "สาขา (B)"
+                                            },
+                                            {
+                                                "name": "2",
+                                                "type": "text",
+                                                "label": "ประเภท (C)"
+                                            },
+                                            {
+                                                "name": "3",
+                                                "type": "text",
+                                                "label": "รายการ (D)"
+                                            },
+                                            {
+                                                "name": "4",
+                                                "type": "text",
+                                                "label": "จำนวน (E)"
+                                            },
+                                            {
+                                                "name": "5",
+                                                "type": "text",
+                                                "label": "ยอดเงิน (F)"
+                                            },
+                                            {
+                                                "name": "6",
+                                                "type": "text",
+                                                "label": "สถานะ (G)"
+                                            },
+                                            {
+                                                "name": "7",
+                                                "type": "text",
+                                                "label": "หมายเหตุ (H)"
+                                            },
+                                            {
+                                                "name": "8",
+                                                "type": "text",
+                                                "label": "ไฟล์ (I)"
+                                            },
+                                            {
+                                                "name": "9",
+                                                "type": "text",
+                                                "label": "(J)"
+                                            },
+                                            {
+                                                "name": "10",
+                                                "type": "text",
+                                                "label": "(K)"
+                                            },
+                                            {
+                                                "name": "11",
+                                                "type": "text",
+                                                "label": "(L)"
+                                            },
+                                            {
+                                                "name": "12",
+                                                "type": "text",
+                                                "label": "(M)"
+                                            },
+                                            {
+                                                "name": "13",
+                                                "type": "text",
+                                                "label": "(N)"
+                                            },
+                                            {
+                                                "name": "14",
+                                                "type": "text",
+                                                "label": "(O)"
+                                            },
+                                            {
+                                                "name": "15",
+                                                "type": "text",
+                                                "label": "(P)"
+                                            },
+                                            {
+                                                "name": "16",
+                                                "type": "text",
+                                                "label": "(Q)"
+                                            },
+                                            {
+                                                "name": "17",
+                                                "type": "text",
+                                                "label": "(R)"
+                                            },
+                                            {
+                                                "name": "18",
+                                                "type": "text",
+                                                "label": "(S)"
+                                            },
+                                            {
+                                                "name": "19",
+                                                "type": "text",
+                                                "label": "(T)"
+                                            },
+                                            {
+                                                "name": "20",
+                                                "type": "text",
+                                                "label": "(U)"
+                                            },
+                                            {
+                                                "name": "21",
+                                                "type": "text",
+                                                "label": "(V)"
+                                            },
+                                            {
+                                                "name": "22",
+                                                "type": "text",
+                                                "label": "(W)"
+                                            },
+                                            {
+                                                "name": "23",
+                                                "type": "text",
+                                                "label": "(X)"
+                                            },
+                                            {
+                                                "name": "24",
+                                                "type": "text",
+                                                "label": "(Y)"
+                                            },
+                                            {
+                                                "name": "25",
+                                                "type": "text",
+                                                "label": "(Z)"
+                                            }
+                                        ],
+                                        "type": "collection",
+                                        "label": "Values in columns",
+                                        "metadata": [
+                                            [
+                                                [
+                                                    "วันที่",
+                                                    "สาขา",
+                                                    "ประเภท",
+                                                    "รายการ",
+                                                    "จำนวน",
+                                                    "ยอดเงิน",
+                                                    "สถานะ",
+                                                    "หมายเหตุ",
+                                                    "ไฟล์"
+                                                ]
+                                            ]
+                                        ]
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "id": 27,
+                            "module": "google-sheets:addRow",
+                            "version": 2,
+                            "parameters": {
+                                "__IMTCONN__": 9145692
+                            },
+                            "mapper": {
+                                "from": "share",
+                                "mode": "select",
+                                "values": {
+                                    "0": "{{7.sale_date}}",
+                                    "1": "<ชื่อสาขา>",
+                                    "2": "summary",
+                                    "3": "Grand Total",
+                                    "4": "{{7.pos_report.total_bills}}",
+                                    "5": "{{7.pos_report.grand_total}}",
+                                    "6": "ok"
+                                },
+                                "sheetId": "Master",
+                                "spreadsheetId": "/YOUR_ROOT_FOLDER_ID/YOUR_SPREADSHEET_ID",
+                                "includesHeaders": true,
+                                "insertDataOption": "INSERT_ROWS",
+                                "useColumnHeaders": false,
+                                "valueInputOption": "USER_ENTERED",
+                                "insertUnformatted": false
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": 2033,
+                                    "y": -205
+                                },
+                                "restore": {
+                                    "expect": {
+                                        "from": {
+                                            "label": "Shared with me"
+                                        },
+                                        "mode": {
+                                            "label": "Search by path"
+                                        },
+                                        "sheetId": {
+                                            "label": "Master"
+                                        },
+                                        "spreadsheetId": {
+                                            "path": [
+                                                "ยอดขาย Cafe Amazon (test)",
+                                                "Sales_Master_อัปโหลดเป็นGoogleSheets"
+                                            ]
+                                        },
+                                        "includesHeaders": {
+                                            "label": "Yes"
+                                        },
+                                        "insertDataOption": {
+                                            "mode": "chose",
+                                            "label": "Insert rows"
+                                        },
+                                        "useColumnHeaders": {
+                                            "label": "No"
+                                        },
+                                        "valueInputOption": {
+                                            "mode": "chose",
+                                            "label": "User entered"
+                                        },
+                                        "insertUnformatted": {
+                                            "mode": "chose"
+                                        }
+                                    },
+                                    "parameters": {
+                                        "__IMTCONN__": {
+                                            "data": {
+                                                "scoped": "true",
+                                                "connection": "google"
+                                            },
+                                            "label": "My Google connection"
+                                        }
+                                    }
+                                },
+                                "parameters": [
+                                    {
+                                        "name": "__IMTCONN__",
+                                        "type": "account:google",
+                                        "label": "Connection",
+                                        "required": true
+                                    }
+                                ],
+                                "expect": [
+                                    {
+                                        "name": "mode",
+                                        "type": "select",
+                                        "label": "Search Method",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "select",
+                                                "fromAll",
+                                                "map"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "insertUnformatted",
+                                        "type": "boolean",
+                                        "label": "Unformatted",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "valueInputOption",
+                                        "type": "select",
+                                        "label": "Value input option",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "USER_ENTERED",
+                                                "RAW"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "insertDataOption",
+                                        "type": "select",
+                                        "label": "Insert data option",
+                                        "validate": {
+                                            "enum": [
+                                                "INSERT_ROWS",
+                                                "OVERWRITE"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "from",
+                                        "type": "select",
+                                        "label": "Drive",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "drive",
+                                                "share",
+                                                "team"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "spreadsheetId",
+                                        "type": "file",
+                                        "label": "Spreadsheet Name",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "sheetId",
+                                        "type": "select",
+                                        "label": "Sheet Name",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "includesHeaders",
+                                        "type": "select",
+                                        "label": "Table contains headers",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                true,
+                                                false
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "useColumnHeaders",
+                                        "type": "select",
+                                        "label": "Use column headers as IDs of the columns",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                true,
+                                                false
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "values",
+                                        "spec": [
+                                            {
+                                                "name": "0",
+                                                "type": "text",
+                                                "label": "วันที่ (A)"
+                                            },
+                                            {
+                                                "name": "1",
+                                                "type": "text",
+                                                "label": "สาขา (B)"
+                                            },
+                                            {
+                                                "name": "2",
+                                                "type": "text",
+                                                "label": "ประเภท (C)"
+                                            },
+                                            {
+                                                "name": "3",
+                                                "type": "text",
+                                                "label": "รายการ (D)"
+                                            },
+                                            {
+                                                "name": "4",
+                                                "type": "text",
+                                                "label": "จำนวน (E)"
+                                            },
+                                            {
+                                                "name": "5",
+                                                "type": "text",
+                                                "label": "ยอดเงิน (F)"
+                                            },
+                                            {
+                                                "name": "6",
+                                                "type": "text",
+                                                "label": "สถานะ (G)"
+                                            },
+                                            {
+                                                "name": "7",
+                                                "type": "text",
+                                                "label": "หมายเหตุ (H)"
+                                            },
+                                            {
+                                                "name": "8",
+                                                "type": "text",
+                                                "label": "ไฟล์ (I)"
+                                            },
+                                            {
+                                                "name": "9",
+                                                "type": "text",
+                                                "label": "(J)"
+                                            },
+                                            {
+                                                "name": "10",
+                                                "type": "text",
+                                                "label": "(K)"
+                                            },
+                                            {
+                                                "name": "11",
+                                                "type": "text",
+                                                "label": "(L)"
+                                            },
+                                            {
+                                                "name": "12",
+                                                "type": "text",
+                                                "label": "(M)"
+                                            },
+                                            {
+                                                "name": "13",
+                                                "type": "text",
+                                                "label": "(N)"
+                                            },
+                                            {
+                                                "name": "14",
+                                                "type": "text",
+                                                "label": "(O)"
+                                            },
+                                            {
+                                                "name": "15",
+                                                "type": "text",
+                                                "label": "(P)"
+                                            },
+                                            {
+                                                "name": "16",
+                                                "type": "text",
+                                                "label": "(Q)"
+                                            },
+                                            {
+                                                "name": "17",
+                                                "type": "text",
+                                                "label": "(R)"
+                                            },
+                                            {
+                                                "name": "18",
+                                                "type": "text",
+                                                "label": "(S)"
+                                            },
+                                            {
+                                                "name": "19",
+                                                "type": "text",
+                                                "label": "(T)"
+                                            },
+                                            {
+                                                "name": "20",
+                                                "type": "text",
+                                                "label": "(U)"
+                                            },
+                                            {
+                                                "name": "21",
+                                                "type": "text",
+                                                "label": "(V)"
+                                            },
+                                            {
+                                                "name": "22",
+                                                "type": "text",
+                                                "label": "(W)"
+                                            },
+                                            {
+                                                "name": "23",
+                                                "type": "text",
+                                                "label": "(X)"
+                                            },
+                                            {
+                                                "name": "24",
+                                                "type": "text",
+                                                "label": "(Y)"
+                                            },
+                                            {
+                                                "name": "25",
+                                                "type": "text",
+                                                "label": "(Z)"
+                                            }
+                                        ],
+                                        "type": "collection",
+                                        "label": "Values in columns",
+                                        "metadata": [
+                                            [
+                                                [
+                                                    "วันที่",
+                                                    "สาขา",
+                                                    "ประเภท",
+                                                    "รายการ",
+                                                    "จำนวน",
+                                                    "ยอดเงิน",
+                                                    "สถานะ",
+                                                    "หมายเหตุ",
+                                                    "ไฟล์"
+                                                ]
+                                            ]
+                                        ]
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "id": 15,
+                            "module": "builtin:BasicFeeder",
+                            "version": 1,
+                            "parameters": {},
+                            "filter": null,
+                            "mapper": {
+                                "array": "{{merge(7.pos_report.discounts; 7.pos_report.payments)}}"
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": 2344,
+                                    "y": -283
+                                },
+                                "restore": {
+                                    "expect": {
+                                        "array": {
+                                            "mode": "edit"
+                                        }
+                                    }
+                                },
+                                "expect": [
+                                    {
+                                        "mode": "edit",
+                                        "name": "array",
+                                        "spec": [],
+                                        "type": "array",
+                                        "label": "Array"
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "id": 10,
+                            "module": "google-sheets:filterRows",
+                            "version": 2,
+                            "parameters": {
+                                "__IMTCONN__": 9145692
+                            },
+                            "mapper": {
+                                "from": "share",
+                                "filter": [
+                                    [
+                                        {
+                                            "a": "A",
+                                            "b": "{{5.sale_date}}",
+                                            "o": "text:equal"
+                                        },
+                                        {
+                                            "a": "D",
+                                            "b": "Grand Total",
+                                            "o": "text:equal"
+                                        },
+                                        {
+                                            "a": "B",
+                                            "b": "<ชื่อสาขา>",
+                                            "o": "text:equal"
+                                        }
+                                    ]
+                                ],
+                                "sheetId": "Master",
+                                "sortOrder": "asc",
+                                "spreadsheetId": "YOUR_SPREADSHEET_ID",
+                                "tableFirstRow": "A1:CZ1",
+                                "includesHeaders": true,
+                                "valueRenderOption": "FORMATTED_VALUE",
+                                "dateTimeRenderOption": "FORMATTED_STRING"
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": 2555,
+                                    "y": 0
+                                },
+                                "restore": {
+                                    "expect": {
+                                        "from": {
+                                            "label": "Select from all"
+                                        },
+                                        "orderBy": {
+                                            "mode": "chose"
+                                        },
+                                        "sheetId": {
+                                            "mode": "chose",
+                                            "label": "Master"
+                                        },
+                                        "sortOrder": {
+                                            "mode": "chose",
+                                            "label": "Ascending"
+                                        },
+                                        "tableFirstRow": {
+                                            "label": "A-CZ"
+                                        },
+                                        "includesHeaders": {
+                                            "mode": "chose",
+                                            "label": "Yes"
+                                        },
+                                        "valueRenderOption": {
+                                            "mode": "chose",
+                                            "label": "Formatted value"
+                                        },
+                                        "dateTimeRenderOption": {
+                                            "mode": "chose",
+                                            "label": "Formatted string"
+                                        }
+                                    },
+                                    "parameters": {
+                                        "__IMTCONN__": {
+                                            "data": {
+                                                "scoped": "true",
+                                                "connection": "google"
+                                            },
+                                            "label": "My Google connection (your-account@example.com)"
+                                        }
+                                    }
+                                },
+                                "parameters": [
+                                    {
+                                        "name": "__IMTCONN__",
+                                        "type": "account:google",
+                                        "label": "Connection",
+                                        "required": true
+                                    }
+                                ],
+                                "expect": [
+                                    {
+                                        "name": "from",
+                                        "type": "select",
+                                        "label": "Search Method",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "drive",
+                                                "share"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "valueRenderOption",
+                                        "type": "select",
+                                        "label": "Value render option",
+                                        "validate": {
+                                            "enum": [
+                                                "FORMATTED_VALUE",
+                                                "UNFORMATTED_VALUE",
+                                                "FORMULA"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "dateTimeRenderOption",
+                                        "type": "select",
+                                        "label": "Date and time render option",
+                                        "validate": {
+                                            "enum": [
+                                                "SERIAL_NUMBER",
+                                                "FORMATTED_STRING"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "limit",
+                                        "type": "uinteger",
+                                        "label": "Limit"
+                                    },
+                                    {
+                                        "name": "spreadsheetId",
+                                        "type": "text",
+                                        "label": "Spreadsheet ID",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "sheetId",
+                                        "type": "select",
+                                        "label": "Sheet Name",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "includesHeaders",
+                                        "type": "select",
+                                        "label": "Table contains headers",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                true,
+                                                false
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "tableFirstRow",
+                                        "type": "select",
+                                        "label": "Column range",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "A1:Z1",
+                                                "A1:BZ1",
+                                                "A1:CZ1",
+                                                "A1:DZ1",
+                                                "A1:MZ1",
+                                                "A1:ZZ1",
+                                                "A1:AZZ1",
+                                                "A1:BZZ1",
+                                                "A1:CZZ1",
+                                                "A1:DZZ1",
+                                                "A1:MZZ1",
+                                                "A1:ZZZ1"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "filter",
+                                        "type": "filter",
+                                        "label": "Filter",
+                                        "options": "rpc://google-sheets/2/rpcGetFilterKeys?includesHeaders=true"
+                                    },
+                                    {
+                                        "name": "orderBy",
+                                        "type": "select",
+                                        "label": "Order by"
+                                    },
+                                    {
+                                        "name": "sortOrder",
+                                        "type": "select",
+                                        "label": "Sort order",
+                                        "validate": {
+                                            "enum": [
+                                                "asc",
+                                                "desc"
+                                            ]
+                                        }
+                                    }
+                                ],
+                                "interface": [
+                                    {
+                                        "name": "__IMTLENGTH__",
+                                        "type": "uinteger",
+                                        "label": "Total number of bundles"
+                                    },
+                                    {
+                                        "name": "__IMTINDEX__",
+                                        "type": "uinteger",
+                                        "label": "Bundle order position"
+                                    },
+                                    {
+                                        "name": "__ROW_NUMBER__",
+                                        "type": "number",
+                                        "label": "Row number"
+                                    },
+                                    {
+                                        "name": "__SPREADSHEET_ID__",
+                                        "type": "text",
+                                        "label": "Spreadsheet ID"
+                                    },
+                                    {
+                                        "name": "__SHEET__",
+                                        "type": "text",
+                                        "label": "Sheet"
+                                    },
+                                    {
+                                        "name": "0",
+                                        "type": "text",
+                                        "label": "วันที่ (A)"
+                                    },
+                                    {
+                                        "name": "1",
+                                        "type": "text",
+                                        "label": "สาขา (B)"
+                                    },
+                                    {
+                                        "name": "2",
+                                        "type": "text",
+                                        "label": "ประเภท (C)"
+                                    },
+                                    {
+                                        "name": "3",
+                                        "type": "text",
+                                        "label": "รายการ (D)"
+                                    },
+                                    {
+                                        "name": "4",
+                                        "type": "text",
+                                        "label": "จำนวน (E)"
+                                    },
+                                    {
+                                        "name": "5",
+                                        "type": "text",
+                                        "label": "ยอดเงิน (F)"
+                                    },
+                                    {
+                                        "name": "6",
+                                        "type": "text",
+                                        "label": "สถานะ (G)"
+                                    },
+                                    {
+                                        "name": "7",
+                                        "type": "text",
+                                        "label": "หมายเหตุ (H)"
+                                    },
+                                    {
+                                        "name": "8",
+                                        "type": "text",
+                                        "label": "ไฟล์ (I)"
+                                    },
+                                    {
+                                        "name": "9",
+                                        "type": "text",
+                                        "label": "(J)"
+                                    },
+                                    {
+                                        "name": "10",
+                                        "type": "text",
+                                        "label": "(K)"
+                                    },
+                                    {
+                                        "name": "11",
+                                        "type": "text",
+                                        "label": "(L)"
+                                    },
+                                    {
+                                        "name": "12",
+                                        "type": "text",
+                                        "label": "(M)"
+                                    },
+                                    {
+                                        "name": "13",
+                                        "type": "text",
+                                        "label": "(N)"
+                                    },
+                                    {
+                                        "name": "14",
+                                        "type": "text",
+                                        "label": "(O)"
+                                    },
+                                    {
+                                        "name": "15",
+                                        "type": "text",
+                                        "label": "(P)"
+                                    },
+                                    {
+                                        "name": "16",
+                                        "type": "text",
+                                        "label": "(Q)"
+                                    },
+                                    {
+                                        "name": "17",
+                                        "type": "text",
+                                        "label": "(R)"
+                                    },
+                                    {
+                                        "name": "18",
+                                        "type": "text",
+                                        "label": "(S)"
+                                    },
+                                    {
+                                        "name": "19",
+                                        "type": "text",
+                                        "label": "(T)"
+                                    },
+                                    {
+                                        "name": "20",
+                                        "type": "text",
+                                        "label": "(U)"
+                                    },
+                                    {
+                                        "name": "21",
+                                        "type": "text",
+                                        "label": "(V)"
+                                    },
+                                    {
+                                        "name": "22",
+                                        "type": "text",
+                                        "label": "(W)"
+                                    },
+                                    {
+                                        "name": "23",
+                                        "type": "text",
+                                        "label": "(X)"
+                                    },
+                                    {
+                                        "name": "24",
+                                        "type": "text",
+                                        "label": "(Y)"
+                                    },
+                                    {
+                                        "name": "25",
+                                        "type": "text",
+                                        "label": "(Z)"
+                                    },
+                                    {
+                                        "name": "26",
+                                        "type": "text",
+                                        "label": "(AA)"
+                                    },
+                                    {
+                                        "name": "27",
+                                        "type": "text",
+                                        "label": "(AB)"
+                                    },
+                                    {
+                                        "name": "28",
+                                        "type": "text",
+                                        "label": "(AC)"
+                                    },
+                                    {
+                                        "name": "29",
+                                        "type": "text",
+                                        "label": "(AD)"
+                                    },
+                                    {
+                                        "name": "30",
+                                        "type": "text",
+                                        "label": "(AE)"
+                                    },
+                                    {
+                                        "name": "31",
+                                        "type": "text",
+                                        "label": "(AF)"
+                                    },
+                                    {
+                                        "name": "32",
+                                        "type": "text",
+                                        "label": "(AG)"
+                                    },
+                                    {
+                                        "name": "33",
+                                        "type": "text",
+                                        "label": "(AH)"
+                                    },
+                                    {
+                                        "name": "34",
+                                        "type": "text",
+                                        "label": "(AI)"
+                                    },
+                                    {
+                                        "name": "35",
+                                        "type": "text",
+                                        "label": "(AJ)"
+                                    },
+                                    {
+                                        "name": "36",
+                                        "type": "text",
+                                        "label": "(AK)"
+                                    },
+                                    {
+                                        "name": "37",
+                                        "type": "text",
+                                        "label": "(AL)"
+                                    },
+                                    {
+                                        "name": "38",
+                                        "type": "text",
+                                        "label": "(AM)"
+                                    },
+                                    {
+                                        "name": "39",
+                                        "type": "text",
+                                        "label": "(AN)"
+                                    },
+                                    {
+                                        "name": "40",
+                                        "type": "text",
+                                        "label": "(AO)"
+                                    },
+                                    {
+                                        "name": "41",
+                                        "type": "text",
+                                        "label": "(AP)"
+                                    },
+                                    {
+                                        "name": "42",
+                                        "type": "text",
+                                        "label": "(AQ)"
+                                    },
+                                    {
+                                        "name": "43",
+                                        "type": "text",
+                                        "label": "(AR)"
+                                    },
+                                    {
+                                        "name": "44",
+                                        "type": "text",
+                                        "label": "(AS)"
+                                    },
+                                    {
+                                        "name": "45",
+                                        "type": "text",
+                                        "label": "(AT)"
+                                    },
+                                    {
+                                        "name": "46",
+                                        "type": "text",
+                                        "label": "(AU)"
+                                    },
+                                    {
+                                        "name": "47",
+                                        "type": "text",
+                                        "label": "(AV)"
+                                    },
+                                    {
+                                        "name": "48",
+                                        "type": "text",
+                                        "label": "(AW)"
+                                    },
+                                    {
+                                        "name": "49",
+                                        "type": "text",
+                                        "label": "(AX)"
+                                    },
+                                    {
+                                        "name": "50",
+                                        "type": "text",
+                                        "label": "(AY)"
+                                    },
+                                    {
+                                        "name": "51",
+                                        "type": "text",
+                                        "label": "(AZ)"
+                                    },
+                                    {
+                                        "name": "52",
+                                        "type": "text",
+                                        "label": "(BA)"
+                                    },
+                                    {
+                                        "name": "53",
+                                        "type": "text",
+                                        "label": "(BB)"
+                                    },
+                                    {
+                                        "name": "54",
+                                        "type": "text",
+                                        "label": "(BC)"
+                                    },
+                                    {
+                                        "name": "55",
+                                        "type": "text",
+                                        "label": "(BD)"
+                                    },
+                                    {
+                                        "name": "56",
+                                        "type": "text",
+                                        "label": "(BE)"
+                                    },
+                                    {
+                                        "name": "57",
+                                        "type": "text",
+                                        "label": "(BF)"
+                                    },
+                                    {
+                                        "name": "58",
+                                        "type": "text",
+                                        "label": "(BG)"
+                                    },
+                                    {
+                                        "name": "59",
+                                        "type": "text",
+                                        "label": "(BH)"
+                                    },
+                                    {
+                                        "name": "60",
+                                        "type": "text",
+                                        "label": "(BI)"
+                                    },
+                                    {
+                                        "name": "61",
+                                        "type": "text",
+                                        "label": "(BJ)"
+                                    },
+                                    {
+                                        "name": "62",
+                                        "type": "text",
+                                        "label": "(BK)"
+                                    },
+                                    {
+                                        "name": "63",
+                                        "type": "text",
+                                        "label": "(BL)"
+                                    },
+                                    {
+                                        "name": "64",
+                                        "type": "text",
+                                        "label": "(BM)"
+                                    },
+                                    {
+                                        "name": "65",
+                                        "type": "text",
+                                        "label": "(BN)"
+                                    },
+                                    {
+                                        "name": "66",
+                                        "type": "text",
+                                        "label": "(BO)"
+                                    },
+                                    {
+                                        "name": "67",
+                                        "type": "text",
+                                        "label": "(BP)"
+                                    },
+                                    {
+                                        "name": "68",
+                                        "type": "text",
+                                        "label": "(BQ)"
+                                    },
+                                    {
+                                        "name": "69",
+                                        "type": "text",
+                                        "label": "(BR)"
+                                    },
+                                    {
+                                        "name": "70",
+                                        "type": "text",
+                                        "label": "(BS)"
+                                    },
+                                    {
+                                        "name": "71",
+                                        "type": "text",
+                                        "label": "(BT)"
+                                    },
+                                    {
+                                        "name": "72",
+                                        "type": "text",
+                                        "label": "(BU)"
+                                    },
+                                    {
+                                        "name": "73",
+                                        "type": "text",
+                                        "label": "(BV)"
+                                    },
+                                    {
+                                        "name": "74",
+                                        "type": "text",
+                                        "label": "(BW)"
+                                    },
+                                    {
+                                        "name": "75",
+                                        "type": "text",
+                                        "label": "(BX)"
+                                    },
+                                    {
+                                        "name": "76",
+                                        "type": "text",
+                                        "label": "(BY)"
+                                    },
+                                    {
+                                        "name": "77",
+                                        "type": "text",
+                                        "label": "(BZ)"
+                                    },
+                                    {
+                                        "name": "78",
+                                        "type": "text",
+                                        "label": "(CA)"
+                                    },
+                                    {
+                                        "name": "79",
+                                        "type": "text",
+                                        "label": "(CB)"
+                                    },
+                                    {
+                                        "name": "80",
+                                        "type": "text",
+                                        "label": "(CC)"
+                                    },
+                                    {
+                                        "name": "81",
+                                        "type": "text",
+                                        "label": "(CD)"
+                                    },
+                                    {
+                                        "name": "82",
+                                        "type": "text",
+                                        "label": "(CE)"
+                                    },
+                                    {
+                                        "name": "83",
+                                        "type": "text",
+                                        "label": "(CF)"
+                                    },
+                                    {
+                                        "name": "84",
+                                        "type": "text",
+                                        "label": "(CG)"
+                                    },
+                                    {
+                                        "name": "85",
+                                        "type": "text",
+                                        "label": "(CH)"
+                                    },
+                                    {
+                                        "name": "86",
+                                        "type": "text",
+                                        "label": "(CI)"
+                                    },
+                                    {
+                                        "name": "87",
+                                        "type": "text",
+                                        "label": "(CJ)"
+                                    },
+                                    {
+                                        "name": "88",
+                                        "type": "text",
+                                        "label": "(CK)"
+                                    },
+                                    {
+                                        "name": "89",
+                                        "type": "text",
+                                        "label": "(CL)"
+                                    },
+                                    {
+                                        "name": "90",
+                                        "type": "text",
+                                        "label": "(CM)"
+                                    },
+                                    {
+                                        "name": "91",
+                                        "type": "text",
+                                        "label": "(CN)"
+                                    },
+                                    {
+                                        "name": "92",
+                                        "type": "text",
+                                        "label": "(CO)"
+                                    },
+                                    {
+                                        "name": "93",
+                                        "type": "text",
+                                        "label": "(CP)"
+                                    },
+                                    {
+                                        "name": "94",
+                                        "type": "text",
+                                        "label": "(CQ)"
+                                    },
+                                    {
+                                        "name": "95",
+                                        "type": "text",
+                                        "label": "(CR)"
+                                    },
+                                    {
+                                        "name": "96",
+                                        "type": "text",
+                                        "label": "(CS)"
+                                    },
+                                    {
+                                        "name": "97",
+                                        "type": "text",
+                                        "label": "(CT)"
+                                    },
+                                    {
+                                        "name": "98",
+                                        "type": "text",
+                                        "label": "(CU)"
+                                    },
+                                    {
+                                        "name": "99",
+                                        "type": "text",
+                                        "label": "(CV)"
+                                    },
+                                    {
+                                        "name": "100",
+                                        "type": "text",
+                                        "label": "(CW)"
+                                    },
+                                    {
+                                        "name": "101",
+                                        "type": "text",
+                                        "label": "(CX)"
+                                    },
+                                    {
+                                        "name": "102",
+                                        "type": "text",
+                                        "label": "(CY)"
+                                    },
+                                    {
+                                        "name": "103",
+                                        "type": "text",
+                                        "label": "(CZ)"
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "id": 16,
+                            "module": "google-sheets:addRow",
+                            "version": 2,
+                            "parameters": {
+                                "__IMTCONN__": 9145692
+                            },
+                            "filter": null,
+                            "mapper": {
+                                "from": "share",
+                                "mode": "select",
+                                "values": {
+                                    "0": "{{7.sale_date}}",
+                                    "1": "<ชื่อสาขา>",
+                                    "3": "{{switch(15.code; \"D_CUP\"; \"ส่วนลด  5 บ. นำแก้วมาเอง\"; \"D_STAFF5\"; \"ส่วนลด  5  บาท บุคลากร\"; \"D_STAFF10\"; \"ส่วนลด 10 บาท บุคลากร\"; \"D_2ND_SPECIAL\"; \"แลกซื้อสุดคุ้มชิ้นที่2ในราคาพิเศษ\"; \"D_GRABGO_TEA\"; \"Grab and go/ชาส่วนลด 10 บาท\"; \"D_BLUEPLUS10\"; \"รางวัล bluplus+ ลด10บ.\"; \"D_GRABGO_COFFEE\"; \"Grab and go/กาแฟส่วนลด 10 บาท\"; \"D_COUPON15_OIL\"; \"คูปองส่วนลด 15 บาทท้ายใบเสร็จน้ำมันปี67\"; \"D_PREMIUM20\"; \"สินค้าพรีเมี่ยมลด 20%\"; \"D_HOMEUSE\"; \"Special Price สินค้าHome Use\"; \"D_BUY4_25\"; \"4ชิ้น+ลด25%Buy More Save1More\"; \"D_BUDDY109\"; \"Buddy Set 109\"; \"D_SWEETDEC50\"; \"Sweet Decemberชิ้นที่ 2 ลด 50%\"; \"D_BLACKSESAME10\"; \"Black Sesame verse combo ส่วนลด10 บาท\"; \"D_NPD_FALLING99\"; \"NPD Falling Summer2แก้ว99บาท\"; \"D_TRIPLE329\"; \"Triple  Delight Drip coffee3กล่อง329\"; \"D_COUPON30\"; \"คูปองบลูพลัส30บาท\"; \"D_BAKERY20\"; \"ลด 20%เบเกอรี่สด\"; \"D_RW_PREMIUM50\"; \"Reward ส่วนลด Premium 50.-\"; \"D_RW_DRIP\"; \"Reward รับฟรี กาแฟดริปร้อน 1แก้ว\"; \"D_RW_BIRTHDAY\"; \"Reward วันเกิด ฟรี 1แก้ว\"; \"D_RW_BAKERY\"; \"Reward 1แก้ว ฟรี เบเกอรี่ 1ชิ้น\"; \"D_RW_DRINK\"; \"Reward 1 แก้ว ฟรี 1 แก้ว\"; \"D_RW_SHOT\"; \"Reward เพิ่มช็อตกาแฟฟรี\"; \"D_KPLUS10\"; \"ส่วนลด 10 บาท KPLUS ปี67 (ผิด)\"; \"P_REDEEM\"; \"จ่ายด้วย PTT Blue card (Loyalty Card/Redeem)\"; \"P_AIS10\"; \"จ่ายด้วย ส่วนลด 10 บาท AIS\"; \"P_TRUE10\"; \"จ่ายด้วย ส่วนลด 10 บาท TRUE-DTAC\"; \"P_AEON10\"; \"จ่ายด้วย ส่วนลด 10 บาท AEON Privileges\"; \"P_KPLUS30\"; \"จ่ายด้วย ส่วนลด 30 บาท  KPLUS\"; \"P_TOYOTA20\"; \"จ่ายด้วย ส่วนลด 20 บาท Toyota Privilege\"; \"P_KRUNGSRI30\"; \"จ่ายด้วย ส่วนลด 30 บาท Krungsri Consumer\"; \"P_SAMSUNG10\"; \"จ่ายด้วย ส่วนลด 10 บาท Samsung\"; \"P_GRAB\"; \"จ่ายด้วย Grab เงินเชื่อ\"; \"P_LINEMAN\"; \"จ่ายด้วย Lineman เงินเชื่อ\"; \"P_EDC\"; \"จ่ายด้วย บัตรเครดิต/เดบิด  (เครดิต EDC)\"; \"P_QR\"; \"จ่ายด้วย QR Payment, QR Payment API\"; \"P_QRCREDIT\"; \"จ่ายด้วย QR Credit (API)\"; \"P_ALIPAY\"; \"จ่ายด้วย Alipay\"; \"P_BPWALLET\"; \"จ่ายด้วย blueplus Wallet, blueplus Wallet API\"; \"P_BPCOUPON\"; \"จ่ายด้วย คูปอง blueplus\"; \"P_BPCREDIT\"; \"จ่ายด้วย blueplus  Credit + Manual\"; \"P_WECHAT\"; \"จ่ายด้วย WeChatPay\"; ifempty(15.raw; \"UNKNOWN\"))}}",
+                                    "4": "{{15.count}}",
+                                    "5": "{{15.amount}}",
+                                    "6": "ok"
+                                },
+                                "sheetId": "Master",
+                                "spreadsheetId": "/YOUR_ROOT_FOLDER_ID/YOUR_SPREADSHEET_ID",
+                                "includesHeaders": true,
+                                "insertDataOption": "INSERT_ROWS",
+                                "useColumnHeaders": false,
+                                "valueInputOption": "USER_ENTERED",
+                                "insertUnformatted": false
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": 2869,
+                                    "y": -11
+                                },
+                                "restore": {
+                                    "expect": {
+                                        "from": {
+                                            "label": "Shared with me"
+                                        },
+                                        "mode": {
+                                            "label": "Search by path"
+                                        },
+                                        "sheetId": {
+                                            "label": "Master"
+                                        },
+                                        "spreadsheetId": {
+                                            "path": [
+                                                "ยอดขาย Cafe Amazon (test)",
+                                                "Sales_Master_อัปโหลดเป็นGoogleSheets"
+                                            ]
+                                        },
+                                        "includesHeaders": {
+                                            "label": "Yes"
+                                        },
+                                        "insertDataOption": {
+                                            "mode": "chose",
+                                            "label": "Insert rows"
+                                        },
+                                        "useColumnHeaders": {
+                                            "label": "No"
+                                        },
+                                        "valueInputOption": {
+                                            "mode": "chose",
+                                            "label": "User entered"
+                                        },
+                                        "insertUnformatted": {
+                                            "mode": "chose"
+                                        }
+                                    },
+                                    "parameters": {
+                                        "__IMTCONN__": {
+                                            "data": {
+                                                "scoped": "true",
+                                                "connection": "google"
+                                            },
+                                            "label": "My Google connection (your-account@example.com)"
+                                        }
+                                    }
+                                },
+                                "parameters": [
+                                    {
+                                        "name": "__IMTCONN__",
+                                        "type": "account:google",
+                                        "label": "Connection",
+                                        "required": true
+                                    }
+                                ],
+                                "expect": [
+                                    {
+                                        "name": "mode",
+                                        "type": "select",
+                                        "label": "Search Method",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "select",
+                                                "fromAll",
+                                                "map"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "insertUnformatted",
+                                        "type": "boolean",
+                                        "label": "Unformatted",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "valueInputOption",
+                                        "type": "select",
+                                        "label": "Value input option",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "USER_ENTERED",
+                                                "RAW"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "insertDataOption",
+                                        "type": "select",
+                                        "label": "Insert data option",
+                                        "validate": {
+                                            "enum": [
+                                                "INSERT_ROWS",
+                                                "OVERWRITE"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "from",
+                                        "type": "select",
+                                        "label": "Drive",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "drive",
+                                                "share",
+                                                "team"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "spreadsheetId",
+                                        "type": "file",
+                                        "label": "Spreadsheet Name",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "sheetId",
+                                        "type": "select",
+                                        "label": "Sheet Name",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "includesHeaders",
+                                        "type": "select",
+                                        "label": "Table contains headers",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                true,
+                                                false
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "useColumnHeaders",
+                                        "type": "select",
+                                        "label": "Use column headers as IDs of the columns",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                true,
+                                                false
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "values",
+                                        "spec": [
+                                            {
+                                                "name": "0",
+                                                "type": "text",
+                                                "label": "วันที่ (A)"
+                                            },
+                                            {
+                                                "name": "1",
+                                                "type": "text",
+                                                "label": "สาขา (B)"
+                                            },
+                                            {
+                                                "name": "2",
+                                                "type": "text",
+                                                "label": "ประเภท (C)"
+                                            },
+                                            {
+                                                "name": "3",
+                                                "type": "text",
+                                                "label": "รายการ (D)"
+                                            },
+                                            {
+                                                "name": "4",
+                                                "type": "text",
+                                                "label": "จำนวน (E)"
+                                            },
+                                            {
+                                                "name": "5",
+                                                "type": "text",
+                                                "label": "ยอดเงิน (F)"
+                                            },
+                                            {
+                                                "name": "6",
+                                                "type": "text",
+                                                "label": "สถานะ (G)"
+                                            },
+                                            {
+                                                "name": "7",
+                                                "type": "text",
+                                                "label": "หมายเหตุ (H)"
+                                            },
+                                            {
+                                                "name": "8",
+                                                "type": "text",
+                                                "label": "ไฟล์ (I)"
+                                            },
+                                            {
+                                                "name": "9",
+                                                "type": "text",
+                                                "label": "(J)"
+                                            },
+                                            {
+                                                "name": "10",
+                                                "type": "text",
+                                                "label": "(K)"
+                                            },
+                                            {
+                                                "name": "11",
+                                                "type": "text",
+                                                "label": "(L)"
+                                            },
+                                            {
+                                                "name": "12",
+                                                "type": "text",
+                                                "label": "(M)"
+                                            },
+                                            {
+                                                "name": "13",
+                                                "type": "text",
+                                                "label": "(N)"
+                                            },
+                                            {
+                                                "name": "14",
+                                                "type": "text",
+                                                "label": "(O)"
+                                            },
+                                            {
+                                                "name": "15",
+                                                "type": "text",
+                                                "label": "(P)"
+                                            },
+                                            {
+                                                "name": "16",
+                                                "type": "text",
+                                                "label": "(Q)"
+                                            },
+                                            {
+                                                "name": "17",
+                                                "type": "text",
+                                                "label": "(R)"
+                                            },
+                                            {
+                                                "name": "18",
+                                                "type": "text",
+                                                "label": "(S)"
+                                            },
+                                            {
+                                                "name": "19",
+                                                "type": "text",
+                                                "label": "(T)"
+                                            },
+                                            {
+                                                "name": "20",
+                                                "type": "text",
+                                                "label": "(U)"
+                                            },
+                                            {
+                                                "name": "21",
+                                                "type": "text",
+                                                "label": "(V)"
+                                            },
+                                            {
+                                                "name": "22",
+                                                "type": "text",
+                                                "label": "(W)"
+                                            },
+                                            {
+                                                "name": "23",
+                                                "type": "text",
+                                                "label": "(X)"
+                                            },
+                                            {
+                                                "name": "24",
+                                                "type": "text",
+                                                "label": "(Y)"
+                                            },
+                                            {
+                                                "name": "25",
+                                                "type": "text",
+                                                "label": "(Z)"
+                                            }
+                                        ],
+                                        "type": "collection",
+                                        "label": "Values in columns",
+                                        "metadata": [
+                                            [
+                                                [
+                                                    "วันที่",
+                                                    "สาขา",
+                                                    "ประเภท",
+                                                    "รายการ",
+                                                    "จำนวน",
+                                                    "ยอดเงิน",
+                                                    "สถานะ",
+                                                    "หมายเหตุ",
+                                                    "ไฟล์"
+                                                ]
+                                            ]
+                                        ]
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "id": 14,
+                            "module": "google-drive:moveAFileIntoAFolder",
+                            "version": 4,
+                            "parameters": {
+                                "__IMTCONN__": 9145599
+                            },
+                            "mapper": {
+                                "file": "{{2.id}}",
+                                "move": "share",
+                                "select": "file",
+                                "folderId": "/YOUR_ROOT_FOLDER_ID/YOUR_BRANCH_FOLDER_ID/YOUR_PROCESSED_FOLDER_ID",
+                                "destination": "drive"
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": 3185,
+                                    "y": -15
+                                },
+                                "restore": {
+                                    "expect": {
+                                        "file": {
+                                            "mode": "edit",
+                                            "path": []
+                                        },
+                                        "move": {
+                                            "label": "Shared With Me"
+                                        },
+                                        "select": {
+                                            "label": "File"
+                                        },
+                                        "folderId": {
+                                            "mode": "chose",
+                                            "path": [
+                                                "ยอดขาย Cafe Amazon (test)",
+                                                "สาขา 1",
+                                                "_Processed"
+                                            ]
+                                        },
+                                        "destination": {
+                                            "label": "My Drive"
+                                        }
+                                    },
+                                    "parameters": {
+                                        "__IMTCONN__": {
+                                            "data": {
+                                                "scoped": "true",
+                                                "connection": "google-drive"
+                                            },
+                                            "label": "My Google Drive connection (your-account@example.com)"
+                                        }
+                                    }
+                                },
+                                "parameters": [
+                                    {
+                                        "name": "__IMTCONN__",
+                                        "type": "account:google-restricted,google-drive",
+                                        "label": "Connection",
+                                        "required": true
+                                    }
+                                ],
+                                "expect": [
+                                    {
+                                        "name": "move",
+                                        "type": "select",
+                                        "label": "Choose a Drive",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "drive",
+                                                "share",
+                                                "team"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "destination",
+                                        "type": "select",
+                                        "label": "New Drive Location",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "drive",
+                                                "share",
+                                                "team"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "select",
+                                        "type": "select",
+                                        "label": "Select File/Folder",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "file",
+                                                "folder"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "mode": "edit",
+                                        "name": "file",
+                                        "type": "file",
+                                        "label": "File ID",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "folderId",
+                                        "type": "folder",
+                                        "label": "New Folder Location",
+                                        "required": true
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "flow": [
+                        {
+                            "id": 24,
+                            "module": "google-sheets:addRow",
+                            "version": 2,
+                            "parameters": {
+                                "__IMTCONN__": 9145692
+                            },
+                            "filter": {
+                                "name": "ไม่ผ่านตรวจ",
+                                "conditions": [
+                                    [
+                                        {
+                                            "a": "{{length(22.problems)}}",
+                                            "b": "0",
+                                            "o": "number:greater"
+                                        }
+                                    ]
+                                ]
+                            },
+                            "mapper": {
+                                "from": "share",
+                                "mode": "select",
+                                "values": {
+                                    "0": "{{7.sale_date}}",
+                                    "1": "<ชื่อสาขา>",
+                                    "2": "error",
+                                    "3": "ตรวจไม่ผ่าน",
+                                    "5": "{{7.pos_report.grand_total}}",
+                                    "6": "review",
+                                    "7": "{{22.problems}}",
+                                    "8": "{{3.name}}"
+                                },
+                                "sheetId": "รอตรวจ",
+                                "spreadsheetId": "/YOUR_ROOT_FOLDER_ID/YOUR_SPREADSHEET_ID",
+                                "includesHeaders": true,
+                                "insertDataOption": "INSERT_ROWS",
+                                "useColumnHeaders": false,
+                                "valueInputOption": "USER_ENTERED",
+                                "insertUnformatted": false
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": 2009,
+                                    "y": 462
+                                },
+                                "restore": {
+                                    "expect": {
+                                        "from": {
+                                            "label": "Shared with me"
+                                        },
+                                        "mode": {
+                                            "label": "Search by path"
+                                        },
+                                        "sheetId": {
+                                            "label": "รอตรวจ"
+                                        },
+                                        "spreadsheetId": {
+                                            "path": [
+                                                "ยอดขาย Cafe Amazon (test)",
+                                                "Sales_Master_อัปโหลดเป็นGoogleSheets"
+                                            ]
+                                        },
+                                        "includesHeaders": {
+                                            "label": "Yes"
+                                        },
+                                        "insertDataOption": {
+                                            "mode": "chose",
+                                            "label": "Insert rows"
+                                        },
+                                        "useColumnHeaders": {
+                                            "label": "No"
+                                        },
+                                        "valueInputOption": {
+                                            "mode": "chose",
+                                            "label": "User entered"
+                                        },
+                                        "insertUnformatted": {
+                                            "mode": "chose"
+                                        }
+                                    },
+                                    "parameters": {
+                                        "__IMTCONN__": {
+                                            "data": {
+                                                "scoped": "true",
+                                                "connection": "google"
+                                            },
+                                            "label": "My Google connection (your-account@example.com)"
+                                        }
+                                    }
+                                },
+                                "parameters": [
+                                    {
+                                        "name": "__IMTCONN__",
+                                        "type": "account:google",
+                                        "label": "Connection",
+                                        "required": true
+                                    }
+                                ],
+                                "expect": [
+                                    {
+                                        "name": "mode",
+                                        "type": "select",
+                                        "label": "Search Method",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "select",
+                                                "fromAll",
+                                                "map"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "insertUnformatted",
+                                        "type": "boolean",
+                                        "label": "Unformatted",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "valueInputOption",
+                                        "type": "select",
+                                        "label": "Value input option",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "USER_ENTERED",
+                                                "RAW"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "insertDataOption",
+                                        "type": "select",
+                                        "label": "Insert data option",
+                                        "validate": {
+                                            "enum": [
+                                                "INSERT_ROWS",
+                                                "OVERWRITE"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "from",
+                                        "type": "select",
+                                        "label": "Drive",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "drive",
+                                                "share",
+                                                "team"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "spreadsheetId",
+                                        "type": "file",
+                                        "label": "Spreadsheet Name",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "sheetId",
+                                        "type": "select",
+                                        "label": "Sheet Name",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "includesHeaders",
+                                        "type": "select",
+                                        "label": "Table contains headers",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                true,
+                                                false
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "useColumnHeaders",
+                                        "type": "select",
+                                        "label": "Use column headers as IDs of the columns",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                true,
+                                                false
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "values",
+                                        "spec": [
+                                            {
+                                                "name": "0",
+                                                "type": "text",
+                                                "label": "วันที่ (A)"
+                                            },
+                                            {
+                                                "name": "1",
+                                                "type": "text",
+                                                "label": "สาขา (B)"
+                                            },
+                                            {
+                                                "name": "2",
+                                                "type": "text",
+                                                "label": "ประเภท (C)"
+                                            },
+                                            {
+                                                "name": "3",
+                                                "type": "text",
+                                                "label": "รายการ (D)"
+                                            },
+                                            {
+                                                "name": "4",
+                                                "type": "text",
+                                                "label": "จำนวน (E)"
+                                            },
+                                            {
+                                                "name": "5",
+                                                "type": "text",
+                                                "label": "ยอดเงิน (F)"
+                                            },
+                                            {
+                                                "name": "6",
+                                                "type": "text",
+                                                "label": "สถานะ (G)"
+                                            },
+                                            {
+                                                "name": "7",
+                                                "type": "text",
+                                                "label": "หมายเหตุ (H)"
+                                            },
+                                            {
+                                                "name": "8",
+                                                "type": "text",
+                                                "label": "ไฟล์ (I)"
+                                            },
+                                            {
+                                                "name": "9",
+                                                "type": "text",
+                                                "label": "(J)"
+                                            },
+                                            {
+                                                "name": "10",
+                                                "type": "text",
+                                                "label": "(K)"
+                                            },
+                                            {
+                                                "name": "11",
+                                                "type": "text",
+                                                "label": "(L)"
+                                            },
+                                            {
+                                                "name": "12",
+                                                "type": "text",
+                                                "label": "(M)"
+                                            },
+                                            {
+                                                "name": "13",
+                                                "type": "text",
+                                                "label": "(N)"
+                                            },
+                                            {
+                                                "name": "14",
+                                                "type": "text",
+                                                "label": "(O)"
+                                            },
+                                            {
+                                                "name": "15",
+                                                "type": "text",
+                                                "label": "(P)"
+                                            },
+                                            {
+                                                "name": "16",
+                                                "type": "text",
+                                                "label": "(Q)"
+                                            },
+                                            {
+                                                "name": "17",
+                                                "type": "text",
+                                                "label": "(R)"
+                                            },
+                                            {
+                                                "name": "18",
+                                                "type": "text",
+                                                "label": "(S)"
+                                            },
+                                            {
+                                                "name": "19",
+                                                "type": "text",
+                                                "label": "(T)"
+                                            },
+                                            {
+                                                "name": "20",
+                                                "type": "text",
+                                                "label": "(U)"
+                                            },
+                                            {
+                                                "name": "21",
+                                                "type": "text",
+                                                "label": "(V)"
+                                            },
+                                            {
+                                                "name": "22",
+                                                "type": "text",
+                                                "label": "(W)"
+                                            },
+                                            {
+                                                "name": "23",
+                                                "type": "text",
+                                                "label": "(X)"
+                                            },
+                                            {
+                                                "name": "24",
+                                                "type": "text",
+                                                "label": "(Y)"
+                                            },
+                                            {
+                                                "name": "25",
+                                                "type": "text",
+                                                "label": "(Z)"
+                                            }
+                                        ],
+                                        "type": "collection",
+                                        "label": "Values in columns",
+                                        "metadata": [
+                                            [
+                                                [
+                                                    "วันที่",
+                                                    "สาขา",
+                                                    "ประเภท",
+                                                    "รายการ",
+                                                    "จำนวน",
+                                                    "ยอดเงิน",
+                                                    "สถานะ",
+                                                    "หมายเหตุ",
+                                                    "ไฟล์"
+                                                ]
+                                            ]
+                                        ]
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "id": 25,
+                            "module": "google-drive:moveAFileIntoAFolder",
+                            "version": 4,
+                            "parameters": {
+                                "__IMTCONN__": 9145599
+                            },
+                            "mapper": {
+                                "file": "{{2.id}}",
+                                "move": "share",
+                                "select": "file",
+                                "folderId": "/YOUR_ROOT_FOLDER_ID/YOUR_BRANCH_FOLDER_ID/YOUR_PROCESSED_FOLDER_ID",
+                                "destination": "drive"
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": 2360,
+                                    "y": 457
+                                },
+                                "restore": {
+                                    "expect": {
+                                        "file": {
+                                            "mode": "edit",
+                                            "path": []
+                                        },
+                                        "move": {
+                                            "label": "Shared With Me"
+                                        },
+                                        "select": {
+                                            "label": "File"
+                                        },
+                                        "folderId": {
+                                            "mode": "chose",
+                                            "path": [
+                                                "ยอดขาย Cafe Amazon (test)",
+                                                "สาขา 1",
+                                                "_Processed"
+                                            ]
+                                        },
+                                        "destination": {
+                                            "label": "My Drive"
+                                        }
+                                    },
+                                    "parameters": {
+                                        "__IMTCONN__": {
+                                            "data": {
+                                                "scoped": "true",
+                                                "connection": "google-drive"
+                                            },
+                                            "label": "My Google Drive connection (your-account@example.com)"
+                                        }
+                                    }
+                                },
+                                "parameters": [
+                                    {
+                                        "name": "__IMTCONN__",
+                                        "type": "account:google-restricted,google-drive",
+                                        "label": "Connection",
+                                        "required": true
+                                    }
+                                ],
+                                "expect": [
+                                    {
+                                        "name": "move",
+                                        "type": "select",
+                                        "label": "Choose a Drive",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "drive",
+                                                "share",
+                                                "team"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "destination",
+                                        "type": "select",
+                                        "label": "New Drive Location",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "drive",
+                                                "share",
+                                                "team"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "select",
+                                        "type": "select",
+                                        "label": "Select File/Folder",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "file",
+                                                "folder"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "mode": "edit",
+                                        "name": "file",
+                                        "type": "file",
+                                        "label": "File ID",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "folderId",
+                                        "type": "folder",
+                                        "label": "New Folder Location",
+                                        "required": true
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "metadata": {
+        "instant": false,
+        "version": 1,
+        "scenario": {
+            "roundtrips": 1,
+            "maxErrors": 3,
+            "autoCommit": true,
+            "autoCommitTriggerLast": true,
+            "sequential": false,
+            "slots": null,
+            "confidential": false,
+            "dataloss": false,
+            "dlq": false,
+            "freshVariables": false
+        },
+        "designer": {
+            "orphans": []
+        },
+        "zone": "eu1.make.com",
+        "notes": []
+    }
+}
